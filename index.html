@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المعمل</title>
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="description" content="تطبيق متكامل لإدارة طلبات ومعامل المعمل">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔬</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔬</text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --warning-color: #e74c3c;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+            --manager-color: #9b59b6;
+            --worker-color: #f39c12;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 15px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4a6580);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .user-manager {
+            background-color: var(--manager-color);
+        }
+        
+        .user-worker {
+            background-color: var(--worker-color);
+        }
+        
+        .logout-btn {
+            background-color: var(--warning-color);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            background-color: #ddd;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .nav-tab.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .page {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .add-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--primary-color);
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            background-color: #f8f9fa;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            background-color: #e3f2fd;
+        }
+        
+        .upload-icon {
+            font-size: 40px;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background-color: #7f8c8d;
+            color: white;
+        }
+        
+        .content-list {
+            margin-top: 20px;
+        }
+        
+        .content-card {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .content-image {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            max-height: 500px;
+            object-fit: contain;
+        }
+        
+        .content-details {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+        
+        .content-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .status-progress {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .status-completed {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            border-right: 4px solid var(--primary-color);
+            animation: slideIn 0.3s ease;
+            max-width: 90%;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification-success {
+            border-right-color: var(--secondary-color);
+        }
+        
+        .notification-error {
+            border-right-color: var(--warning-color);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #777;
+        }
+        
+        .empty-state i {
+            font-size: 60px;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .login-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--dark-color);
+        }
+        
+        .login-logo {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 3rem;
+            color: var(--primary-color);
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .error-message {
+            color: var(--warning-color);
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #ffebee;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .message-to-manager {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .content-actions {
+                flex-direction: column;
+            }
+            
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- واجهة تسجيل الدخول -->
+    <div id="login-page" class="login-container">
+        <div class="login-logo">
+            <i class="fas fa-lab"></i>
+        </div>
+        
+        <h2 class="login-title">تسجيل الدخول إلى نظام المعمل</h2>
+        
+        <div class="login-form">
+            <div class="form-group">
+                <label for="username">اسم المستخدم:</label>
+                <input type="text" id="username" placeholder="أدخل اسم المستخدم">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">كلمة المرور:</label>
+                <input type="password" id="password" placeholder="أدخل كلمة المرور">
+            </div>
+            
+            <button id="login-btn" class="btn btn-primary">تسجيل الدخول</button>
+            
+            <div id="error-message" class="error-message">
+                اسم المستخدم أو كلمة المرور غير صحيحة
+            </div>
+        </div>
+        
+        <div class="message-to-manager">
+            <h3>بيانات الدخول التجريبية:</h3>
+            <p><strong>المدير:</strong> admin / admin123</p>
+            <p><strong>العامل:</strong> worker / worker123</p>
+        </div>
+    </div>
+    
+    <!-- التطبيق الرئيسي (مخفي حتى تسجيل الدخول) -->
+    <div id="app-container" class="container hidden">
+        <header>
+            <h1>نظام إدارة المعمل</h1>
+            <div class="user-info">
+                <span id="user-display-name">مستخدم</span>
+                <span id="user-role-badge" class="user-badge">دور</span>
+                <button id="logout-btn" class="logout-btn">تسجيل الخروج <i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </header>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-page="orders-page">صفحة الطلبات</button>
+            <button class="nav-tab" data-page="models-page">صفحة الموديلات</button>
+            <button class="nav-tab" data-page="message-page">إرسال رسالة</button>
+        </div>
+        
+        <!-- صفحة الطلبات -->
+        <div id="orders-page" class="page active">
+            <div id="manager-order-actions">
+                <h2><i class="fas fa-tasks"></i> إدارة الطلبات</h2>
+                
+                <div class="add-form">
+                    <h3>إضافة طلب جديد</h3>
+                    <div class="form-group">
+                        <label for="order-title">عنوان الطلب:</label>
+                        <input type="text" id="order-title" placeholder="أدخل عنوان للطلب">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="order-details">تفاصيل الطلب:</label>
+                        <textarea id="order-details" placeholder="أدخل تفاصيل الطلب"></textarea>
+                    </div>
+                    
+                    <div class="upload-area" id="order-upload-area">
+                        <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                        <p>انقر هنا لرفع صورة للطلب</p>
+                        <input type="file" id="order-image-input" accept="image/*" class="hidden">
+                    </div>
+                    
+                    <div id="order-image-preview-container" class="hidden">
+                        <img id="order-image-preview" class="content-image">
+                    </div>
+                    
+                    <button id="add-order-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> إضافة الطلب
+                    </button>
+                </div>
+            </div>
+            
+            <h2>قائمة الطلبات</h2>
+            <div id="orders-list" class="content-list">
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <p>لا توجد طلبات حتى الآن</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- صفحة الموديلات -->
+        <div id="models-page" class="page">
+            <div id="manager-model-actions">
+                <h2><i class="fas fa-images"></i> إدارة الموديلات</h2>
+                
+                <div class="add-form">
+                    <h3>إضافة موديل جديد</h3>
+                    <div class="form-group">
+                        <label for="model-title">عنوان الموديل:</label>
+                        <input type="text" id="model-title" placeholder="أدخل عنوان للموديل">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="model-description">وصف الموديل:</h2>
+                        <textarea id="model-description" placeholder="أدخل وصف للموديل"></textarea>
+                    </div>
+                    
+                    <div class="upload-area" id="model-upload-area">
+                        <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                        <p>انقر هنا لرفع صورة للموديل</p>
+                        <input type="file" id="model-image-input" accept="image/*" class="hidden">
+                    </div>
+                    
+                    <div id="model-image-preview-container" class="hidden">
+                        <img id="model-image-preview" class="content-image">
+                    </div>
+                    
+                    <button id="add-model-btn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> إضافة الموديل
+                    </button>
+                </div>
+            </div>
+            
+            <h2>قائمة الموديلات</h2>
+            <div id="models-list" class="content-list">
+                <div class="empty-state">
+                    <i class="fas fa-images"></i>
+                    <p>لا توجد موديلات حتى الآن</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- صفحة إرسال الرسائل -->
+        <div id="message-page" class="page">
+            <h2><i class="fas fa-envelope"></i> إرسال رسالة إلى المدير</h2>
+            
+            <div class="message-to-manager">
+                <div class="form-group">
+                    <label for="message-title">عنوان الرسالة:</label>
+                    <input type="text" id="message-title" placeholder="أدخل عنوان للرسالة">
+                </div>
+                
+                <div class="form-group">
+                    <label for="message-content">محتوى الرسالة:</label>
+                    <textarea id="message-content" placeholder="أدخل محتوى الرسالة"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="message-priority">أولوية الرسالة:</label>
+                    <select id="message-priority">
+                        <option value="normal">عادية</option>
+                        <option value="important">مهمة</option>
+                        <option value="urgent">عاجلة</option>
+                    </select>
+                </div>
+                
+                <button id="send-message-btn" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> إرسال الرسالة
+                </button>
+            </div>
+            
+            <h2>الرسائل المرسلة</h2>
+            <div id="messages-list" class="content-list">
+                <div class="empty-state">
+                    <i class="fas fa-envelope-open"></i>
+                    <p>لا توجد رسائل حتى الآن</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- منطقة الإشعارات -->
+    <div class="notification-container" id="notification-container"></div>
+
+    <script>
+        // بيانات التطبيق
+        let orders = JSON.parse(localStorage.getItem('lab_orders')) || [];
+        let models = JSON.parse(localStorage.getItem('lab_models')) || [];
+        let messages = JSON.parse(localStorage.getItem('lab_messages')) || [];
+        let currentOrderImage = null;
+        let currentModelImage = null;
+        let currentUser = null;
+        
+        // بيانات المستخدمين
+        const users = [
+            { username: "admin", password: "admin123", name: "المدير", role: "manager" },
+            { username: "worker", password: "worker123", name: "عامل", role: "worker" }
+        ];
+        
+        // عناصر DOM
+        const loginPage = document.getElementById('login-page');
+        const appContainer = document.getElementById('app-container');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const errorMessage = document.getElementById('error-message');
+        const userDisplayName = document.getElementById('user-display-name');
+        const userRoleBadge = document.getElementById('user-role-badge');
+        const logoutBtn = document.getElementById('logout-btn');
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const pages = document.querySelectorAll('.page');
+        
+        // عناصر صفحة الطلبات
+        const managerOrderActions = document.getElementById('manager-order-actions');
+        const orderTitleInput = document.getElementById('order-title');
+        const orderDetailsInput = document.getElementById('order-details');
+        const orderUploadArea = document.getElementById('order-upload-area');
+        const orderImageInput = document.getElementById('order-image-input');
+        const orderImagePreview = document.getElementById('order-image-preview');
+        const orderImagePreviewContainer = document.getElementById('order-image-preview-container');
+        const addOrderBtn = document.getElementById('add-order-btn');
+        const ordersList = document.getElementById('orders-list');
+        
+        // عناصر صفحة الموديلات
+        const managerModelActions = document.getElementById('manager-model-actions');
+        const modelTitleInput = document.getElementById('model-title');
+        const modelDescriptionInput = document.getElementById('model-description');
+        const modelUploadArea = document.getElementById('model-upload-area');
+        const modelImageInput = document.getElementById('model-image-input');
+        const modelImagePreview = document.getElementById('model-image-preview');
+        const modelImagePreviewContainer = document.getElementById('model-image-preview-container');
+        const addModelBtn = document.getElementById('add-model-btn');
+        const modelsList = document.getElementById('models-list');
+        
+        // عناصر صفحة الرسائل
+        const messageTitleInput = document.getElementById('message-title');
+        const messageContentInput = document.getElementById('message-content');
+        const messagePriorityInput = document.getElementById('message-priority');
+        const sendMessageBtn = document.getElementById('send-message-btn');
+        const messagesList = document.getElementById('messages-list');
+        
+        // تسجيل الدخول
+        loginBtn.addEventListener('click', () => {
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (!username || !password) {
+                showError('يرجى إدخال اسم المستخدم وكلمة المرور');
+                return;
+            }
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                
+                // حفظ بيانات الجلسة
+                localStorage.setItem('lab_current_user', JSON.stringify(currentUser));
+                
+                // إخفاء صفحة تسجيل الدخول وإظهار التطبيق
+                loginPage.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                
+                // تحديث واجهة المستخدم
+                updateUserInterface();
+                
+                showNotification('تم تسجيل الدخول', مرحباً ${user.name}, 'success');
+            } else {
+                showError('اسم المستخدم أو كلمة المرور غير صحيحة');
+            }
+        });
+        
+        // إظهار رسالة الخطأ
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            
+            // إخفاء رسالة الخطأ بعد 5 ثوان
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+        // تسجيل الخروج
+        logoutBtn.addEventListener('click', () => {
+            currentUser = null;
+            localStorage.removeItem('lab_current_user');
+            appContainer.classList.add('hidden');
+            loginPage.classList.remove('hidden');
+            usernameInput.value = '';
+            passwordInput.value = '';
+        });
+        
+        // تحديث واجهة المستخدم بناءً على الدور
+        function updateUserInterface() {
+            if (!currentUser) return;
+            
+            userDisplayName.textContent = currentUser.name;
+            userRoleBadge.textContent = currentUser.role === 'manager' ? 'مدير' : 'عامل';
+            userRoleBadge.className = user-badge user-${currentUser.role};
+            
+            // إظهار أو إخفاء أقسام الإدارة بناءً على الصلاحيات
+            if (currentUser.role === 'worker') {
+                managerOrderActions.classList.add('hidden');
+                managerModelActions.classList.add('hidden');
+            } else {
+                managerOrderActions.classList.remove('hidden');
+                managerModelActions.classList.remove('hidden');
+            }
+            
+            // تحديث قوائم الطلبات والموديلات والرسائل
+            renderOrders();
+            renderModels();
+            renderMessages();
+        }
+        
+        // التحقق من وجود مستخدم مسجل مسبقاً
+        function checkLoggedInUser() {
+            const savedUser = localStorage.getItem('lab_current_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                loginPage.classList.add('hidden');
+                appContainer.classList.remove('hidden');
+                updateUserInterface();
+            }
+        }
+        
+        // تبديل الصفحات
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetPage = tab.getAttribute('data-page');
+                
+                // إخفاء جميع الصفحات
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                });
+                
+                // إظهار الصفحة المحددة
+                document.getElementById(targetPage).classList.add('active');
+                
+                // تحديث الأزرار النشطة
+                navTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+        
+        // معالجة رفع الصور للطلبات
+        orderUploadArea.addEventListener('click', () => {
+            if (currentUser.role !== 'manager') {
+                showNotification('ليس لديك صلاحية لرفع الطلبات', 'error');
+                return;
+            }
+            orderImageInput.click();
+        });
+        
+        orderImageInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleImageUpload(e.target.files[0], 'order');
+            }
+        });
+        
+        // معالجة رفع الصور للموديلات
+        modelUploadArea.addEventListener('click', () => {
+            if (currentUser.role !== 'manager') {
+                showNotification('ليس لديك صلاحية لرفع الموديلات', 'error');
+                return;
+            }
+            modelImageInput.click();
+        });
+        
+        modelImageInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                handleImageUpload(e.target.files[0], 'model');
+            }
+        });
+        
+        function handleImageUpload(file, type) {
+            if (!file.type.match('image.*')) {
+                showNotification('يرجى اختيار صورة فقط', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                if (type === 'order') {
+                    orderImagePreview.src = e.target.result;
+                    orderImagePreviewContainer.classList.remove('hidden');
+                    currentOrderImage = e.target.result;
+                } else {
+                    modelImagePreview.src = e.target.result;
+                    modelImagePreviewContainer.classList.remove('hidden');
+                    currentModelImage = e.target.result;
+                }
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        // إضافة طلب جديد
+        addOrderBtn.addEventListener('click', () => {
+            if (currentUser.role !== 'manager') {
+                showNotification('ليس لديك صلاحية لإضافة طلبات', 'error');
+                return;
+            }
+            
+            const title = orderTitleInput.value.trim();
+            const details = orderDetailsInput.value.trim();
+            
+            if (!title) {
+                showNotification('يرجى إدخال عنوان للطلب', 'error');
+                return;
+            }
+            
+            if (!currentOrderImage) {
+                showNotification('يرجى رفع صورة للطلب', 'error');
+                return;
+            }
+            
+            const newOrder = {
+                id: Date.now(),
+                title: title,
+                details: details,
+                image: currentOrderImage,
+                status: 'pending',
+                date: new Date().toLocaleDateString('ar-SA')
+            };
+            
+            orders.push(newOrder);
+            saveOrders();
+            renderOrders();
+            
+            showNotification('تم إضافة الطلب بنجاح', 'success');
+            
+            // إعادة تعيين النموذج
+            resetOrderForm();
+        });
+        
+        // إضافة موديل جديد
+        addModelBtn.addEventListener('click', () => {
+            if (currentUser.role !== 'manager') {
+                showNotification('ليس لديك صلاحية لإضافة موديلات', 'error');
+                return;
+            }
+            
+            const title = modelTitleInput.value.trim();
+            const description = modelDescriptionInput.value.trim();
+            
+            if (!title) {
+                showNotification('يرجى إدخال عنوان للموديل', 'error');
+                return;
+            }
+            
+            if (!currentModelImage) {
+                showNotification('يرجى رفع صورة للموديل', 'error');
+                return;
+            }
+            
+            const newModel = {
+                id: Date.now(),
+                title: title,
+                description: description,
+                image: currentModelImage,
+                date: new Date().toLocaleDateString('ar-SA')
+            };
+            
+            models.push(newModel);
+            saveModels();
+            renderModels();
+            
+            showNotification('تم إضافة الموديل بنجاح', 'success');
+            
+            // إعادة تعيين النموذج
+            resetModelForm();
+        });
+        
+        // إرسال رسالة إلى المدير
+        sendMessageBtn.addEventListener('click', () => {
+            const title = messageTitleInput.value.trim();
+            const content = messageContentInput.value.trim();
+            const priority = messagePriorityInput.value;
+            
+            if (!title || !content) {
+                showNotification('يرجى إدخال عنوان ومحتوى للرسالة', 'error');
+                return;
+            }
+            
+            const newMessage = {
+                id: Date.now(),
+                title: title,
+                content: content,
+                priority: priority,
+                sender: currentUser.name,
+                date: new Date().toLocaleDateString('ar-SA')
+            };
+            
+            messages.push(newMessage);
+            saveMessages();
+            renderMessages();
+            
+            showNotification('تم إرسال الرسالة إلى المدير بنجاح', 'success');
+            
+            // إعادة تعيين النموذج
+            messageTitleInput.value = '';
+            messageContentInput.value = '';
+            messagePriorityInput.value = 'normal';
+        });
+        
+        // إعادة تعيين نموذج الطلبات
+        function resetOrderForm() {
+            orderTitleInput.value = '';
+            orderDetailsInput.value = '';
+            orderImagePreviewContainer.classList.add('hidden');
+            orderImageInput.value = '';
+            currentOrderImage = null;
+        }
+        
+        // إعادة تعيين نموذج الموديلات
+        function resetModelForm() {
+            modelTitleInput.value = '';
+            modelDescriptionInput.value = '';
+            modelImagePreviewContainer.classList.add('hidden');
+            modelImageInput.value = '';
+            currentModelImage = null;
+        }
+        
+        // حفظ الطلبات في localStorage
+        function saveOrders() {
+            localStorage.setItem('lab_orders', JSON.stringify(orders));
+        }
+        
+        // حفظ الموديلات في localStorage
+        function saveModels() {
+            localStorage.setItem('lab_models', JSON.stringify(models));
+        }
+        
+        // حفظ الرسائل في localStorage
+        function saveMessages() {
+            localStorage.setItem('lab_messages', JSON.stringify(messages));
+        }
+        
+        // عرض الطلبات
+        function renderOrders() {
+            ordersList.innerHTML = '';
+            
+            if (orders.length === 0) {
+                ordersList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>لا توجد طلبات حتى الآن</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // عرض الطلبات من الأحدث إلى الأقدم
+            orders.slice().reverse().forEach(order => {
+                const orderElement = document.createElement('div');
+                orderElement.className = 'content-card';
+                
+                let statusText = '';
+                if (order.status === 'pending') statusText = 'في الانتظار';
+                else if (order.status === 'progress') statusText = 'قيد التنفيذ';
+                else if (order.status === 'completed') statusText = 'جاهز';
+                
+                orderElement.innerHTML = `
+                    <div class="content-header">
+                        <h3>${order.title}</h3>
+                        <span class="status-badge status-${order.status}">${statusText}</span>
+                    </div>
+                    <div>التاريخ: ${order.date}</div>
+                    <img src="${order.image}" class="content-image">
+                    ${order.details ? <div class="content-details">${order.details}</div> : ''}
+                    <div class="content-actions">
+                `;
+                
+                // إضافة أزرار التحكم للمدير فقط
+                if (currentUser.role === 'manager') {
+                    orderElement.innerHTML += `
+                        <button class="btn btn-warning" onclick="updateOrderStatus(${order.id}, 'progress')">
+                            <i class="fas fa-cog"></i> قيد التنفيذ
+                        </button>
+                        <button class="btn btn-success" onclick="updateOrderStatus(${order.id}, 'completed')">
+                            <i class="fas fa-check"></i> جاهز
+                        </button>
+                        <button class="btn btn-secondary" onclick="deleteOrder(${order.id})">
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    `;
+                } else {
+                    // للعامل، إظهار أزرار تغيير الحالة فقط
+                    orderElement.innerHTML += `
+                        <button class="btn btn-warning" onclick="updateOrderStatus(${order.id}, 'progress')">
+                            <i class="fas fa-cog"></i> قيد التنفيذ
+                        </button>
+                        <button class="btn btn-success" onclick="updateOrderStatus(${order.id}, 'completed')">
+                            <i class="fas fa-check"></i> جاهز
+                        </button>
+                    `;
+                }
+                
+                orderElement.innerHTML += </div>;
+                
+                ordersList.appendChild(orderElement);
+            });
+        }
+        
+        // عرض الموديلات
+        function renderModels() {
+            modelsList.innerHTML = '';
+            
+            if (models.length === 0) {
+                modelsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-images"></i>
+                        <p>لا توجد موديلات حتى الآن</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // عرض الموديلات من الأحدث إلى الأقدم
+            models.slice().reverse().forEach(model => {
+                const modelElement = document.createElement('div');
+                modelElement.className = 'content-card';
+                
+                modelElement.innerHTML = `
+                    <div class="content-header">
+                        <h3>${model.title}</h3>
+                    </div>
+                    <div>التاريخ: ${model.date}</div>
+                    <img src="${model.image}" class="content-image">
+                    ${model.description ? <div class="content-details">${model.description}</div> : ''}
+                `;
+                
+                // إضافة زر الحذف للمدير فقط
+                if (currentUser.role === 'manager') {
+                    modelElement.innerHTML += `
+                        <div class="content-actions">
+                            <button class="btn btn-secondary" onclick="deleteModel(${model.id})">
+                                <i class="fas fa-trash"></i> حذف
+                            </button>
+                        </div>
+                    `;
+                }
+                
+                modelsList.appendChild(modelElement);
+            });
+        }
+        
+        // عرض الرسائل
+        function renderMessages() {
+            messagesList.innerHTML = '';
+            
+            if (messages.length === 0) {
+                messagesList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-envelope-open"></i>
+                        <p>لا توجد رسائل حتى الآن</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // عرض الرسائل من الأحدث إلى الأقدم
+            messages.slice().reverse().forEach(message => {
+                const messageElement = document.createElement('div');
+                messageElement.className = 'content-card';
+                
+                let priorityText = '';
+                let priorityClass = '';
+                if (message.priority === 'normal') {
+                    priorityText = 'عادية';
+                    priorityClass = 'status-pending';
+                } else if (message.priority === 'important') {
+                    priorityText = 'مهمة';
+                    priorityClass = 'status-progress';
+                } else if (message.priority === 'urgent') {
+                    priorityText = 'عاجلة';
+                    priorityClass = 'status-completed';
+                }
+                
+                messageElement.innerHTML = `
+                    <div class="content-header">
+                        <h3>${message.title}</h3>
+                        <span class="status-badge ${priorityClass}">${priorityText}</span>
+                    </div>
+                    <div>المرسل: ${message.sender}</div>
+                    <div>التاريخ: ${message.date}</div>
+                    <div class="content-details">${message.content}</div>
+                `;
+                
+                messagesList.appendChild(messageElement);
+            });
+        }
+        
+        // تحديث حالة الطلب
+        function updateOrderStatus(id, status) {
+            const order = orders.find(o => o.id === id);
+            if (order) {
+                order.status = status;
+                saveOrders();
+                renderOrders();
+                
+                let statusText = '';
+                if (status === 'progress') statusText = 'قيد التنفيذ';
+                else if (status === 'completed') statusText = 'جاهز';
+                
+                showNotification('تم تحديث حالة الطلب', تم تغيير حالة الطلب إلى ${statusText}, 'success');
+            }
+        }
+        
+        // حذف طلب
+        function deleteOrder(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الطلب؟')) {
+                orders = orders.filter(o => o.id !== id);
+                saveOrders();
+                renderOrders();
+                showNotification('تم حذف الطلب', 'تم حذف الطلب بنجاح', 'success');
+            }
+        }
+        
+        // حذف موديل
+        function deleteModel(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الموديل؟')) {
+                models = models.filter(m => m.id !== id);
+                saveModels();
+                renderModels();
+                showNotification('تم حذف الموديل', 'تم حذف الموديل بنجاح', 'success');
+            }
+        }
+        
+        // إظهار الإشعارات
+        function showNotification(title, message, type) {
+            const notification = document.createElement('div');
+            notification.className = notification ${type === 'success' ? 'notification-success' : 'notification-error'};
+            
+            notification.innerHTML = `
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                <div>
+                    <strong>${title}</strong>
+                    <p>${message}</p>
+                </div>
+            `;
+            
+            document.getElementById('notification-container').appendChild(notification);
+            
+            // إزالة الإشعار بعد 5 ثوان
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+        
+        // تهيئة التطبيق عند التحميل
+        window.addEventListener('DOMContentLoaded', () => {
+            checkLoggedInUser();
+        });
+    </script>
+</body>
+</html>
